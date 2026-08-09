@@ -37,8 +37,9 @@
 
             <div class="hidden-menu">
                 <b><u>INSTRUCTION</u></b><br>
-                <p>1. Each day, enter your <b>BMR</b> and <b>NEAT</b> values using the calculators below (<i>enter as
-                        negative values, ex. BMR -1700, NEAT -300</i>).</p>
+                <p>1. Enter your <b>BMR</b> and <b>NEAT</b> values using the calculators below into the
+                        fields at the top of the tracker (<i>they are added as negative values and stay saved until
+                        changed</i>).</p>
                 <p>You should only have to calculate this once to use the same values each day unless there's a change in age or weight.</p>
                 <p style="font-size: 14px;">
                     - 
@@ -69,34 +70,6 @@
                     <i>(for example, when maintaining weight)</i>, adjust your intake accordingly to match your energy
                     expenditure.
                 </p>
-                <!-- disabled table for now 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Common Activities</th>
-                            <th>Calories <i>(example only, refer to Calculator below for your estimates)</i></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Mow Lawn (60 min)</td>
-                            <td>-350</td>
-                        </tr>
-                        <tr>
-                            <td>Strength Training (60 min)</td>
-                            <td>-234</td>
-                        </tr>
-                        <tr>
-                            <td>Jog/Aerobic (15 min)</td>
-                            <td>-200</td>
-                        </tr>
-                        <tr>
-                            <td>Walk/Aerobic (30 min)</td>
-                            <td>-150</td>
-                        </tr>
-                    </tbody>
-                </table>
-                -->
 
                 <br><br>
                 <hr>
@@ -124,6 +97,10 @@
 
             <div class="entries">
                 <div class="entryForm">
+                    <div class="base-inputs">
+                        <input type="number" id="inputBMR" placeholder="BMR (e.g. 1700)">
+                        <input type="number" id="inputNEAT" placeholder="NEAT (e.g. 300)">
+                    </div>
                     <button id="addListBtn">Add Entry</button>
                     <div class="entry-inputs">
                         <input type="text" id="inputDescrip" placeholder="Describe activity or food">

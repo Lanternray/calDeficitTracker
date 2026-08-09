@@ -3,6 +3,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const inputDescrip = document.getElementById("inputDescrip");
   const inputAmount = document.getElementById("inputAmount");
   const inputProtein = document.getElementById("inputProtein");
+  const inputBMR = document.getElementById("inputBMR");
+  const inputNEAT = document.getElementById("inputNEAT");
   const entriesList = document.querySelector(".entries-list ul");
   const statusDisplay = document.querySelector(".status");
   const statusValue = document.querySelector(".status-value");
@@ -281,12 +283,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function performMainReset() {
-    entries = [];
-    totalCalories = 0;
+    // Keep the persistent BMR / NEAT entries across a reset
+    entries = entries.filter(e => {
+      const desc = e.description.toUpperCase();
+      return desc === "BMR" || desc === "NEAT";
+    });
+    totalCalories = entries.reduce((sum, e) => sum + e.amount, 0);
     proteinTotal = 0;
     proteinHistory = [];
 
-    entriesList.innerHTML = "";
+    renderEntries();
 
     updateStatus();
     updateIntakeCount();
@@ -355,6 +361,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const entry = entries.find(e => e.id === id);
       if (entry) totalCalories -= entry.amount;
       entries = entries.filter(e => e.id !== id);
+      // If a persistent BMR / NEAT entry was removed, clear its input so it
+      // is not silently re-added on the next change / click of Add Entry.
+      if (entry) {
+        const desc = entry.description.toUpperCase();
+        if (desc === "BMR") inputBMR.value = "";
+        if (desc === "NEAT") inputNEAT.value = "";
+      }
       updateStatus();
       updateIntakeCount();
       updateBmrMessage();
@@ -380,8 +393,57 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Persistent BMR / NEAT base entries — added as negative values and
+  // overwritten any time a new value is entered.
+  function upsertBaseEntry(type, rawValue) {
+    const value = parseFloat(rawValue);
+    if (!value || value <= 0) return; // ignore empty, zero or invalid input
+
+    const amount = -Math.abs(value);
+    const existing = entries.find(e => e.description.toUpperCase() === type);
+    if (existing) {
+      existing.amount = amount;
+    } else {
+      entries.push({ id: nextEntryId++, description: type, amount, time: formatCurrentTime() });
+    }
+
+    renderEntries();
+    totalCalories = entries.reduce((sum, e) => sum + e.amount, 0);
+    updateStatus();
+    updateIntakeCount();
+    updateBmrMessage();
+    saveState();
+
+    // The value is now recorded as a persistent entry, so don't leave it
+    // sitting in the input field.
+    if (type === "BMR") inputBMR.value = "";
+    if (type === "NEAT") inputNEAT.value = "";
+  }
+
+  // Committing a BMR / NEAT value (blur / Enter) adds or overwrites its entry
+  inputBMR.addEventListener("change", () => upsertBaseEntry("BMR", inputBMR.value));
+  inputNEAT.addEventListener("change", () => upsertBaseEntry("NEAT", inputNEAT.value));
+
+  inputBMR.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      upsertBaseEntry("BMR", inputBMR.value);
+    }
+  });
+
+  inputNEAT.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      upsertBaseEntry("NEAT", inputNEAT.value);
+    }
+  });
+
   //New entries
   addListBtn.addEventListener("click", () => {
+    // Keep persistent BMR / NEAT entries in sync when the user adds an entry
+    upsertBaseEntry("BMR", inputBMR.value);
+    upsertBaseEntry("NEAT", inputNEAT.value);
+
     const description = inputDescrip.value.trim();
     const amount = parseFloat(inputAmount.value.trim()) || 0;
     const protein = parseFloat(inputProtein.value.trim()) || 0;
