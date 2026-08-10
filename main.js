@@ -226,6 +226,11 @@ document.addEventListener("DOMContentLoaded", () => {
       removeBtn.appendChild(icon);
 
       removeBtn.addEventListener("click", () => {
+        const removed = proteinHistory[index];
+        if (removed) {
+          proteinTotal = Math.max(0, proteinTotal - (removed.amount || 0));
+          updateProteinCount();
+        }
         proteinHistory.splice(index, 1);
         renderProteinHistory();
         saveState();
@@ -361,6 +366,20 @@ document.addEventListener("DOMContentLoaded", () => {
       const entry = entries.find(e => e.id === id);
       if (entry) totalCalories -= entry.amount;
       entries = entries.filter(e => e.id !== id);
+
+      // Remove any protein history entries that belong to this entry. They are
+      // matched by the entry id recorded at add time, never by description,
+      // because multiple entries may share the same name (e.g. "Protein").
+      const linkedProtein = proteinHistory.filter(p => p.entryId === id);
+      if (linkedProtein.length > 0) {
+        linkedProtein.forEach(p => {
+          proteinTotal = Math.max(0, proteinTotal - (p.amount || 0));
+        });
+        proteinHistory = proteinHistory.filter(p => p.entryId !== id);
+        updateProteinCount();
+        renderProteinHistory();
+      }
+
       // If a persistent BMR / NEAT entry was removed, clear its input so it
       // is not silently re-added on the next change / click of Add Entry.
       if (entry) {
@@ -459,7 +478,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (protein > 0) {
       proteinTotal += protein;
-      proteinHistory.push({ description, amount: protein });
+      // Link the protein history item to the entry via its unique id so it can
+      // be removed together with the entry later. Matching by description alone
+      // is unsafe because multiple entries can share the same name (e.g. "Protein").
+      proteinHistory.push({ entryId: entry.id, description, amount: protein });
       updateProteinCount();
       renderProteinHistory();
     }
