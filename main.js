@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const inputDescrip = document.getElementById("inputDescrip");
   const inputAmount = document.getElementById("inputAmount");
   const inputProtein = document.getElementById("inputProtein");
+  const inputSaturatedFat = document.getElementById("inputSaturatedFat");
   const inputBMR = document.getElementById("inputBMR");
   const inputNEAT = document.getElementById("inputNEAT");
   const entriesList = document.querySelector(".entries-list ul");
@@ -10,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const statusValue = document.querySelector(".status-value");
   const progressCaption = document.getElementById("progressCaption");
   const proteinCount = document.getElementById("proteinCount");
+  const saturatedFatCount = document.getElementById("saturatedFatCount");
   const proteinAmount = document.getElementById("proteinAmount");
   const proteinAddBtn = document.getElementById("proteinAddBtn");
   const proteinResetBtn = document.getElementById("proteinResetBtn");
@@ -31,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let totalCalories = 0;
   let proteinTotal = 0;
+  let saturatedFatTotal = 0;
   let proteinHistory = [];
   let entries = [];
   let historyEntries = [];
@@ -119,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Save and load state
   function saveState() {
-    const state = { entries, totalCalories, proteinTotal, proteinHistory, historyEntries, nextEntryId, nextHistoryId };
+    const state = { entries, totalCalories, proteinTotal, saturatedFatTotal, proteinHistory, historyEntries, nextEntryId, nextHistoryId };
     setLocalStorage("calorieTrackerState", JSON.stringify(state));
   }
 
@@ -148,8 +151,10 @@ document.addEventListener("DOMContentLoaded", () => {
         updateBmrMessage();
       }
       proteinTotal = state.proteinTotal || 0;
+      saturatedFatTotal = state.saturatedFatTotal || 0;
       proteinHistory = state.proteinHistory || [];
       updateProteinCount();
+      updateSaturatedFatCount();
       renderProteinHistory();
       if (state.historyEntries && Array.isArray(state.historyEntries)) {
         historyEntries = state.historyEntries;
@@ -192,6 +197,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateProteinCount() {
     proteinCount.textContent = `${proteinTotal}`;
+  }
+
+  function updateSaturatedFatCount() {
+    saturatedFatCount.textContent = `${saturatedFatTotal}`;
   }
 
   function renderProteinHistory() {
@@ -295,6 +304,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     totalCalories = entries.reduce((sum, e) => sum + e.amount, 0);
     proteinTotal = 0;
+    saturatedFatTotal = 0;
     proteinHistory = [];
 
     renderEntries();
@@ -303,6 +313,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateIntakeCount();
     updateBmrMessage();
     updateProteinCount();
+    updateSaturatedFatCount();
     renderProteinHistory();
     saveState();
   }
@@ -364,7 +375,11 @@ document.addEventListener("DOMContentLoaded", () => {
     removeBtn.addEventListener("click", () => {
       entriesList.removeChild(li);
       const entry = entries.find(e => e.id === id);
-      if (entry) totalCalories -= entry.amount;
+      if (entry) {
+        totalCalories -= entry.amount;
+        saturatedFatTotal = Math.max(0, saturatedFatTotal - (entry.saturatedFat || 0));
+        updateSaturatedFatCount();
+      }
       entries = entries.filter(e => e.id !== id);
 
       // Remove any protein history entries that belong to this entry. They are
@@ -466,8 +481,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const description = inputDescrip.value.trim();
     const amount = parseFloat(inputAmount.value.trim()) || 0;
     const protein = parseFloat(inputProtein.value.trim()) || 0;
+    const saturatedFat = parseFloat(inputSaturatedFat.value.trim()) || 0;
 
-    const entry = { id: nextEntryId++, description, amount, time: formatCurrentTime() };
+    const entry = { id: nextEntryId++, description, amount, saturatedFat, time: formatCurrentTime() };
     entries.push(entry);
     createEntryElement(entry.id, description, amount, entry.time);
 
@@ -486,11 +502,17 @@ document.addEventListener("DOMContentLoaded", () => {
       renderProteinHistory();
     }
 
+    if (saturatedFat > 0) {
+      saturatedFatTotal += saturatedFat;
+      updateSaturatedFatCount();
+    }
+
     saveState();
 
     inputDescrip.value = "";
     inputAmount.value = "";
     inputProtein.value = "";
+    inputSaturatedFat.value = "";
   });
 
   // Added "enter" key to trigger new entry
@@ -502,6 +524,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   inputProtein.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addListBtn.click();
+    }
+  });
+
+  inputSaturatedFat.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
       addListBtn.click();

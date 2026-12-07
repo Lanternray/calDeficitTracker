@@ -32,6 +32,7 @@ button,input { font:inherit; }
 #inputDescrip { flex:1.5; }
 #inputAmount { flex:1; }
 #inputProtein { flex:1; }
+#inputSaturatedFat { flex:1; }
 .entry-inputs input + input { border-top:1px solid rgba(123,137,147,.45); }
 input::placeholder { color:#c0c8cc; }
 .entry-actions { grid-column:1 / -1; display:flex; justify-content:flex-start; align-items:center; gap:10px; padding-top:2px; }
@@ -51,6 +52,9 @@ li button img,.histTable td button img { width:16px; }
 .intake-label,.tef-label,.protein-label { font-size:.78rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
 .intake-count,.tef-count,.protein-count { margin-top:3px; color:var(--mint); font-weight:800; font-size:1.55rem; }
 .protein-header { display:flex; align-items:center; gap:10px; }
+.saturated-fat-counter { width:min(100%,664px); margin-top:14px; padding:13px 18px; border:1px solid var(--line); border-radius:8px; background:rgba(47,57,64,.78); display:flex; align-items:center; justify-content:space-between; }
+.saturated-fat-label { font-size:.78rem; color:var(--muted); text-transform:uppercase; font-weight:700; }
+.saturated-fat-count { margin-top:3px; color:var(--mint); font-weight:800; font-size:1.55rem; }
 .protein-history-toggle { width:30px; height:30px; display:grid; place-items:center; border:1px solid var(--line); border-radius:7px; background:#414d55; color:var(--mint); cursor:pointer; font-size:.8rem; transition:background .2s ease; }
 .protein-history-toggle:hover { background:#4d5a63; }
 .protein-actions { display:flex; gap:8px; align-items:center; }

@@ -106,6 +106,7 @@
                         <input type="text" id="inputDescrip" placeholder="Describe activity or food">
                         <input type="number" id="inputAmount" placeholder="Calorie amount">
                         <input type="number" id="inputProtein" placeholder="Protein (g) (optional)">
+                        <input type="number" id="inputSaturatedFat" placeholder="Saturated Fat (g) (optional)">
                     </div>
                     <div class="entry-actions">
                         <button id="resetBtn" title="Reset entries">
@@ -157,6 +158,13 @@
                         <button id="proteinHistoryClearBtn" title="Clear history">Clear</button>
                     </div>
                     <ul class="protein-history-list" id="proteinHistoryList"></ul>
+                </div>
+            </div>
+
+            <div class="saturated-fat-counter">
+                <div>
+                    <p class="saturated-fat-label">Saturated Fat</p>
+                    <p id="saturatedFatCount" class="saturated-fat-count">0</p>
                 </div>
             </div>
 
