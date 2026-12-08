@@ -109,8 +109,8 @@ li button img, .histTable td button img { width: 15px; filter: brightness(.3) gr
 .histTable th { color: var(--muted); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; }
 .histTable td { color: #40534b; font-size: .88rem; }
 .histAmount-positive { color: var(--danger)!important; }.histAmount-negative { color: var(--mint)!important; }
-.hidden-menu { position: fixed; z-index: 10; top: 90px; right: max(14px, calc((100vw - 1100px) / 2)); width: min(600px,92vw); max-height: calc(100vh - 106px); overflow: auto; padding: 24px; color: var(--text); border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 20px 60px rgba(20,50,37,.18); transform: translateX(120%); transition: transform .3s ease; line-height: 1.65; font-size: .9rem; }
-.hidden-menu.active { transform: translateX(0); }
+.hidden-menu { position: fixed; z-index: 10; top: 90px; right: max(14px, calc((100vw - 1100px) / 2)); width: min(600px,92vw); max-height: calc(100vh - 106px); overflow: auto; padding: 24px; color: var(--text); border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 20px 60px rgba(20,50,37,.18); transform: translateX(calc(100% + 24px)); visibility: hidden; pointer-events: none; transition: transform .3s ease, visibility 0s linear .3s; line-height: 1.65; font-size: .9rem; }
+.hidden-menu.active { transform: translateX(0); visibility: visible; pointer-events: auto; transition: transform .3s ease, visibility 0s; }
 .hidden-menu a { color: var(--teal); font-weight: 600; }.hidden-menu table { width: 100%; border-collapse: collapse; }.hidden-menu th,.hidden-menu td { padding: 8px; border: 1px solid var(--line); }
 .modal-overlay { position: fixed; z-index: 20; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(20,35,28,.42); backdrop-filter: blur(4px); }
 .modal-box { display: flex; flex-direction: column; gap: 20px; align-items: center; width: min(92%,420px); padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 20px 60px rgba(20,50,37,.18); }
