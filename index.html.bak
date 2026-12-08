@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <title>Calorie Deficit Tracker</title>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="title">
+            <h1>Calorie Deficit Tracker</h1>
+        </div>
+        <button id="menu" title="Info panel">
+            <img src="icons/menu.svg" alt="menu">
+        </button>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="main">
+
+            <div class="bmr-message-box"></div>
+
+            <div class="status-section">
+                <div class="status" role="status" aria-live="polite" style="--progress: 0%">
+                    <div class="status-inner">
+                        <span class="status-value">0</span>
+                        <span class="status-label">Current Deficit</span>
+                    </div>
+                </div>
+                <p class="progress-caption" id="progressCaption">Add a BMR entry to start tracking your daily intake.
+                </p>
+            </div>
+
+            <div class="hidden-menu">
+                <b><u>INSTRUCTION</u></b><br>
+                <p>1. Enter your <b>BMR</b> and <b>NEAT</b> values using the calculators below into the
+                        fields at the top of the tracker (<i>they are added as negative values and stay saved until
+                        changed</i>).</p>
+                <p>You should only have to calculate this once to use the same values each day unless there's a change in age or weight.</p>
+                <p style="font-size: 14px;">
+                    - 
+                    <a href="https://www.calculator.net/bmr-calculator.html" target="_blank" rel="noreferrer">
+                        BMR calculator
+                    </a>
+                </p>
+                <p style="font-size: 14px;">
+                    - <a href="https://bitekit.app/tools/neat-calculator" target="_blank">NEAT calculator</a>
+                </p><br>
+
+                <p>
+                    2. Enter the calories consumed, and activities performed. Calories burned should be negative values
+                    <i>(ex. -200 for a 30 min walk)</i>.
+                </p>
+                <p>The app will also track how many <b>calories remaining you need to eat</b> for the day. Further
+                    information below about why this is important.</p>
+                <p style="font-size: 14px;">
+                    - <a href="https://www.calculator.net/calories-burned-calculator.html" target="_blank">
+                    Activity Calculator
+                    </a>
+                </p><br>
+
+                <p>3. Aim for a calorie deficit between -300 and -500 per day for burning 1 lb of body fat per week.
+                </p>
+                <p>Do <b>NOT</b> try to exceed -500. If you're too far below, eat more to stay within the safe range.</p>
+                <p style="font-size: 14px;">- When a deficit is no longer the goal
+                    <i>(for example, when maintaining weight)</i>, adjust your intake accordingly to match your energy
+                    expenditure.
+                </p>
+
+                <br><br>
+                <hr>
+                <br>
+                <b><u>WHY BMR MATTERS</u></b><br>
+                <p>
+                    Your <b>BMR</b> is important, because this is the <i>absolute minimum</i> amount of calories you
+                    need to consume on a daily basis for your vital organs to function. When you don't take in enough
+                    calories, your body starts to break down protein instead for fuel which can result in muscle
+                    loss.<br>
+                    If you're not taking in enough calories, your body triggers cortisol (<i>stress hormone</i>) and
+                    actually PROTECTS your body fat because it thinks it needs to save it for emergency in order to keep
+                    vital organs functioning.<br><br>
+
+                    So if trying to lose body fat, aim for a <b>Calorie Intake</b> around <b>+200 of your BMR</b> - then
+                    aim for a <b>deficit between 300-500</b>.<br><br>
+
+                    <b>TEF</b><br>
+                    TEF (thermic effect of food), are the calories your body burns to digest, absorb, and metabolize the
+                    food you eat. It generally acounts for 10% of your total calorie intake. This is automatically
+                    calculated for you into the deficit amount.
+                </p>
+            </div>
+
+
+            <div class="entries">
+                <div class="entryForm">
+                    <div class="base-inputs">
+                        <input type="number" id="inputBMR" placeholder="BMR (e.g. 1700)">
+                        <input type="number" id="inputNEAT" placeholder="NEAT (e.g. 300)">
+                    </div>
+                    <button id="addListBtn">Add Entry</button>
+                    <div class="entry-inputs">
+                        <input type="text" id="inputDescrip" placeholder="Describe activity or food">
+                        <input type="number" id="inputAmount" placeholder="Calorie amount">
+                        <input type="number" id="inputProtein" placeholder="Protein (g) (optional)">
+                        <input type="number" id="inputSaturatedFat" placeholder="Saturated Fat (g) (optional)">
+                    </div>
+                    <div class="entry-actions">
+                        <button id="resetBtn" title="Reset entries">
+                            <img src="icons/reset.svg" alt="reset">
+                        </button>
+                    </div>
+                </div>
+
+                <div class="entries-list">
+                    <ul></ul>
+                </div>
+                <button id="saveBtn" title="Save entries to history"><img src="icons/save.svg" alt="save">History</button>
+            </div>
+
+            <div class="intake-counter">
+                <div>
+                    <p class="intake-label">Calorie Intake</p>
+                    <p id="intakeCount" class="intake-count">0</p>
+                </div>
+            </div>
+
+            <div class="tef-counter">
+                <div>
+                    <p class="tef-label">TEF (10%)</p>
+                    <p id="tefCount" class="tef-count">0</p>
+                </div>
+            </div>
+
+            <div class="protein-counter">
+                <div>
+                    <p class="protein-label">Protein</p>
+                    <p id="proteinCount" class="protein-count">0</p>
+                </div>
+            </div>
+
+            <div class="saturated-fat-counter">
+                <div>
+                    <p class="saturated-fat-label">Saturated Fat</p>
+                    <p id="saturatedFatCount" class="saturated-fat-count">0</p>
+                </div>
+            </div>
+
+            <div class="history">
+                <div class="histTitle">
+                    <h2>History</h2>
+                </div>
+                <div class="histEntries">
+                    <div class="histForm">
+                        <button id="histAddBtn" title="Add history entry">+</button>
+                        <input type="text" id="histDate" placeholder="Date">
+                        <input type="number" id="histAmount" placeholder="Surplus/Deficit">
+                        <button id="histResetBtn" title="Reset history">
+                            <img src="icons/reset.svg" alt="reset">
+                        </button>
+                    </div>
+                    <table class="histTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Date</th>
+                                <th>Surplus/Deficit</th>
+                            </tr>
+                        </thead>
+                        <tbody class="histEntries-list"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Confirmation modal -->
+    <div id="confirmModal" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <p class="modal-message">Are you sure?</p>
+            <div class="modal-actions">
+                <button id="modalYes" class="modal-btn modal-btn-yes">Yes</button>
+                <button id="modalNo" class="modal-btn modal-btn-no">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary modal for saved entries -->
+    <div id="summaryModal" class="modal-overlay" style="display: none;">
+        <div class="modal-box summary-modal-box">
+            <p class="modal-message" id="summaryDateTitle"></p>
+            <div id="summaryContent" class="summary-content"></div>
+            <div class="modal-actions">
+                <button id="summaryCloseBtn" class="modal-btn modal-btn-no">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <a href="https://lanternray.github.io/myhome/">&copy; 2025 Shane Raweewonrungjumrus</a>
+    </div>
+
+    <script src="main.js" defer></script>
+
+</body>
+
+</html>

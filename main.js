@@ -1,4 +1,25 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = themeToggle.querySelector(".theme-icon");
+  const themeLabel = themeToggle.querySelector(".theme-toggle-label");
+  const savedTheme = localStorage.getItem("calorieTrackerTheme");
+
+  function setTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} theme`);
+    themeIcon.textContent = isDark ? "☀" : "☾";
+    themeLabel.textContent = isDark ? "Light" : "Dark";
+    localStorage.setItem("calorieTrackerTheme", isDark ? "dark" : "light");
+  }
+
+  setTheme(savedTheme === "light" ? "light" : "dark");
+  themeToggle.addEventListener("click", () => {
+    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+
   const addListBtn = document.getElementById("addListBtn");
   const inputDescrip = document.getElementById("inputDescrip");
   const inputAmount = document.getElementById("inputAmount");
