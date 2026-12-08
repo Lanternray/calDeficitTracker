@@ -12,13 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const progressCaption = document.getElementById("progressCaption");
   const proteinCount = document.getElementById("proteinCount");
   const saturatedFatCount = document.getElementById("saturatedFatCount");
-  const proteinAmount = document.getElementById("proteinAmount");
-  const proteinAddBtn = document.getElementById("proteinAddBtn");
-  const proteinResetBtn = document.getElementById("proteinResetBtn");
-  const proteinHistoryToggle = document.getElementById("proteinHistoryToggle");
-  const proteinFlyout = document.getElementById("proteinFlyout");
-  const proteinHistoryList = document.getElementById("proteinHistoryList");
-  const proteinHistoryClearBtn = document.getElementById("proteinHistoryClearBtn");
+
 
   const histAddBtn = document.getElementById("histAddBtn");
   const histDate = document.getElementById("histDate");
@@ -34,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let totalCalories = 0;
   let proteinTotal = 0;
   let saturatedFatTotal = 0;
-  let proteinHistory = [];
   let entries = [];
   let historyEntries = [];
   let nextEntryId = 1;
@@ -57,8 +50,15 @@ document.addEventListener("DOMContentLoaded", () => {
     return `${hours}:${minutes}:${seconds} ${meridiem}`;
   }
 
-  function showTimeTooltip(event, time) {
-    timeTooltip.textContent = `Added at ${time}`;
+  function showTimeTooltip(event, time, saturatedFat, protein) {
+    let text = `Added at ${time}`;
+    if (saturatedFat && saturatedFat > 0) {
+      text += `\nSat Fat: ${saturatedFat}g`;
+    }
+    if (protein && protein > 0) {
+      text += `\nProtein: ${protein}g`;
+    }
+    timeTooltip.textContent = text;
     timeTooltip.style.display = "block";
 
     const offset = 14;
@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Save and load state
   function saveState() {
-    const state = { entries, totalCalories, proteinTotal, saturatedFatTotal, proteinHistory, historyEntries, nextEntryId, nextHistoryId };
+    const state = { entries, totalCalories, proteinTotal, saturatedFatTotal, historyEntries, nextEntryId, nextHistoryId };
     setLocalStorage("calorieTrackerState", JSON.stringify(state));
   }
 
@@ -152,10 +152,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       proteinTotal = state.proteinTotal || 0;
       saturatedFatTotal = state.saturatedFatTotal || 0;
-      proteinHistory = state.proteinHistory || [];
       updateProteinCount();
       updateSaturatedFatCount();
-      renderProteinHistory();
       if (state.historyEntries && Array.isArray(state.historyEntries)) {
         historyEntries = state.historyEntries;
         // Ensure all loaded history entries have unique IDs
@@ -203,68 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
     saturatedFatCount.textContent = `${saturatedFatTotal}`;
   }
 
-  function renderProteinHistory() {
-    proteinHistoryList.innerHTML = "";
-    if (proteinHistory.length === 0) {
-      const emptyLi = document.createElement("li");
-      emptyLi.className = "protein-history-empty";
-      emptyLi.textContent = "No protein entries yet.";
-      proteinHistoryList.appendChild(emptyLi);
-      return;
-    }
-    proteinHistory.forEach((item, index) => {
-      const li = document.createElement("li");
-      li.className = "protein-history-item";
 
-      const descSpan = document.createElement("span");
-      descSpan.className = "protein-history-desc";
-      descSpan.textContent = item.description || "(no description)";
-
-      const amountSpan = document.createElement("span");
-      amountSpan.className = "protein-history-amount";
-      amountSpan.textContent = `${item.amount}g`;
-
-      const removeBtn = document.createElement("button");
-      removeBtn.className = "protein-history-remove";
-      removeBtn.title = "Remove entry";
-      const icon = document.createElement("img");
-      icon.src = "icons/remove.svg";
-      icon.alt = "Remove";
-      icon.style.width = "14px";
-      icon.style.height = "14px";
-      removeBtn.appendChild(icon);
-
-      removeBtn.addEventListener("click", () => {
-        const removed = proteinHistory[index];
-        if (removed) {
-          proteinTotal = Math.max(0, proteinTotal - (removed.amount || 0));
-          updateProteinCount();
-        }
-        proteinHistory.splice(index, 1);
-        renderProteinHistory();
-        saveState();
-      });
-
-      li.appendChild(descSpan);
-      li.appendChild(amountSpan);
-      li.appendChild(removeBtn);
-      proteinHistoryList.appendChild(li);
-    });
-  }
-
-  proteinHistoryToggle.addEventListener("click", () => {
-    proteinFlyout.classList.toggle("open");
-    const arrow = proteinHistoryToggle.querySelector(".protein-history-arrow");
-    if (arrow) {
-      arrow.innerHTML = proteinFlyout.classList.contains("open") ? "&#9650;" : "&#9660;";
-    }
-  });
-
-  proteinHistoryClearBtn.addEventListener("click", () => {
-    proteinHistory = [];
-    renderProteinHistory();
-    saveState();
-  });
 
   function updateTefCount() {
     const sum = entries.reduce((total, e) => total + (e.amount > 0 ? e.amount : 0), 0);
@@ -305,7 +242,6 @@ document.addEventListener("DOMContentLoaded", () => {
     totalCalories = entries.reduce((sum, e) => sum + e.amount, 0);
     proteinTotal = 0;
     saturatedFatTotal = 0;
-    proteinHistory = [];
 
     renderEntries();
 
@@ -314,7 +250,6 @@ document.addEventListener("DOMContentLoaded", () => {
     updateBmrMessage();
     updateProteinCount();
     updateSaturatedFatCount();
-    renderProteinHistory();
     saveState();
   }
 
@@ -341,7 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
   modalNo.addEventListener("click", hideResetModal);
 
   // Entries
-  function createEntryElement(id, description, amount, time) {
+  function createEntryElement(id, description, amount, time, saturatedFat, protein) {
     const li = document.createElement("li");
     li.style.display = "flex";
     li.style.alignItems = "center";
@@ -378,22 +313,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (entry) {
         totalCalories -= entry.amount;
         saturatedFatTotal = Math.max(0, saturatedFatTotal - (entry.saturatedFat || 0));
+        proteinTotal = Math.max(0, proteinTotal - (entry.protein || 0));
         updateSaturatedFatCount();
+        updateProteinCount();
       }
       entries = entries.filter(e => e.id !== id);
-
-      // Remove any protein history entries that belong to this entry. They are
-      // matched by the entry id recorded at add time, never by description,
-      // because multiple entries may share the same name (e.g. "Protein").
-      const linkedProtein = proteinHistory.filter(p => p.entryId === id);
-      if (linkedProtein.length > 0) {
-        linkedProtein.forEach(p => {
-          proteinTotal = Math.max(0, proteinTotal - (p.amount || 0));
-        });
-        proteinHistory = proteinHistory.filter(p => p.entryId !== id);
-        updateProteinCount();
-        renderProteinHistory();
-      }
 
       // If a persistent BMR / NEAT entry was removed, clear its input so it
       // is not silently re-added on the next change / click of Add Entry.
@@ -416,14 +340,14 @@ document.addEventListener("DOMContentLoaded", () => {
     li.addEventListener("click", (event) => {
       // Ignore clicks on the remove button
       if (event.target.closest("button")) return;
-      if (time) showTimeTooltip(event, time);
+      if (time) showTimeTooltip(event, time, saturatedFat, protein);
     });
   }
 
   function renderEntries() {
     entriesList.innerHTML = "";
     entries.forEach(entry => {
-      createEntryElement(entry.id, entry.description, entry.amount, entry.time);
+      createEntryElement(entry.id, entry.description, entry.amount, entry.time, entry.saturatedFat, entry.protein);
     });
   }
 
@@ -483,9 +407,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const protein = parseFloat(inputProtein.value.trim()) || 0;
     const saturatedFat = parseFloat(inputSaturatedFat.value.trim()) || 0;
 
-    const entry = { id: nextEntryId++, description, amount, saturatedFat, time: formatCurrentTime() };
+    const entry = { id: nextEntryId++, description, amount, saturatedFat, protein, time: formatCurrentTime() };
     entries.push(entry);
-    createEntryElement(entry.id, description, amount, entry.time);
+    createEntryElement(entry.id, description, amount, entry.time, entry.saturatedFat, entry.protein);
 
     totalCalories += amount;
     updateStatus();
@@ -497,9 +421,9 @@ document.addEventListener("DOMContentLoaded", () => {
       // Link the protein history item to the entry via its unique id so it can
       // be removed together with the entry later. Matching by description alone
       // is unsafe because multiple entries can share the same name (e.g. "Protein").
-      proteinHistory.push({ entryId: entry.id, description, amount: protein });
+
       updateProteinCount();
-      renderProteinHistory();
+
     }
 
     if (saturatedFat > 0) {
@@ -537,32 +461,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  proteinAddBtn.addEventListener("click", () => {
-    const amount = parseFloat(proteinAmount.value.trim()) || 0;
-
-    proteinTotal += amount;
-    proteinHistory.push({ description: "(manual)", amount });
-    updateProteinCount();
-    renderProteinHistory();
-    saveState();
-
-    proteinAmount.value = "";
-  });
-
-  proteinAmount.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      proteinAddBtn.click();
-    }
-  });
-
-  proteinResetBtn.addEventListener("click", () => {
-    proteinTotal = 0;
-    proteinHistory = [];
-    updateProteinCount();
-    renderProteinHistory();
-    saveState();
-  });
+  
 
   // --- History Entries ---
 
