@@ -76,7 +76,7 @@ input::placeholder { color: #93a19b; }
 #resetBtn, #histResetBtn { width: 40px; min-height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
 #resetBtn:hover, #histResetBtn:hover { border-color: #e4b7a8; background: #fff7f4; }
 #resetBtn img, #histResetBtn img { width: 19px; opacity: .58; }
-.entries-list { max-height: 155px; overflow: auto; padding: 8px 1px 0; }
+.entries-list { padding: 8px 1px 0; }
 .entries-list ul { list-style: none; padding: 0; }
 .entries-list li { display: flex; align-items: center; gap: 10px; padding: 9px 4px; color: #34463e !important; border-bottom: 1px solid #edf1ee; font-size: .82rem; }
 li button, .histTable td button { display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; cursor: pointer; opacity: .65; }
