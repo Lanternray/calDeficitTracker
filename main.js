@@ -73,11 +73,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showTimeTooltip(event, time, saturatedFat, protein) {
     let text = `Added at ${time}`;
-    if (saturatedFat && saturatedFat > 0) {
-      text += `\nSat Fat: ${saturatedFat}g`;
-    }
     if (protein && protein > 0) {
       text += `\nProtein: ${protein}g`;
+    }
+    if (saturatedFat && saturatedFat > 0) {
+      text += `\nSat Fat: ${saturatedFat}g`;
     }
     timeTooltip.textContent = text;
     timeTooltip.style.display = "block";
