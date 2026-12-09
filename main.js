@@ -632,7 +632,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const amountSpan = document.createElement("span");
         const val = parseFloat(entry.amount) || 0;
-        amountSpan.textContent = `Calories: ${val >= 0 ? `+${val}` : val}`;
+        amountSpan.textContent = `Cal: ${val >= 0 ? `+${val}` : val}`;
         amountSpan.style.color = val > 0 ? "var(--danger)" : "var(--success)";
         amountSpan.style.fontWeight = "600";
 
