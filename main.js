@@ -613,16 +613,30 @@ document.addEventListener("DOMContentLoaded", () => {
         li.style.borderBottom = "1px solid var(--border-color)";
         li.style.color = "var(--text-primary)";
 
+        const details = document.createElement("div");
+        details.style.display = "flex";
+        details.style.flexDirection = "column";
+        details.style.gap = "2px";
+
         const descSpan = document.createElement("span");
         descSpan.textContent = entry.description || "(no description)";
+        details.appendChild(descSpan);
+
+        const nutrientsSpan = document.createElement("span");
+        const protein = parseFloat(entry.protein) || 0;
+        const saturatedFat = parseFloat(entry.saturatedFat) || 0;
+        nutrientsSpan.textContent = `Protein: ${protein}g · Sat fat: ${saturatedFat}g`;
+        nutrientsSpan.style.fontSize = "0.85em";
+        nutrientsSpan.style.color = "var(--text-muted)";
+        details.appendChild(nutrientsSpan);
 
         const amountSpan = document.createElement("span");
         const val = parseFloat(entry.amount) || 0;
-        amountSpan.textContent = val >= 0 ? `+${val}` : `${val}`;
+        amountSpan.textContent = `Calories: ${val >= 0 ? `+${val}` : val}`;
         amountSpan.style.color = val > 0 ? "var(--danger)" : "var(--success)";
         amountSpan.style.fontWeight = "600";
 
-        li.appendChild(descSpan);
+        li.appendChild(details);
         li.appendChild(amountSpan);
         list.appendChild(li);
       });
@@ -655,7 +669,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Snapshot of all current entries
     const savedEntries = entries.map(e => ({
       description: e.description,
-      amount: e.amount
+      amount: e.amount,
+      protein: e.protein || 0,
+      saturatedFat: e.saturatedFat || 0
     }));
 
     const entry = {
