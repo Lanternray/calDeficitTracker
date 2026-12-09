@@ -622,6 +622,8 @@ document.addEventListener("DOMContentLoaded", () => {
         descSpan.textContent = entry.description || "(no description)";
         details.appendChild(descSpan);
 
+        const val = parseFloat(entry.amount) || 0;
+        if (val >= 0) {
         const nutrientsSpan = document.createElement("span");
         const protein = parseFloat(entry.protein) || 0;
         const saturatedFat = parseFloat(entry.saturatedFat) || 0;
@@ -629,9 +631,9 @@ document.addEventListener("DOMContentLoaded", () => {
         nutrientsSpan.style.fontSize = "0.85em";
         nutrientsSpan.style.color = "var(--text-muted)";
         details.appendChild(nutrientsSpan);
+        }
 
         const amountSpan = document.createElement("span");
-        const val = parseFloat(entry.amount) || 0;
         amountSpan.textContent = `Cal: ${val >= 0 ? `+${val}` : val}`;
         amountSpan.style.color = val > 0 ? "var(--danger)" : "var(--success)";
         amountSpan.style.fontWeight = "600";
