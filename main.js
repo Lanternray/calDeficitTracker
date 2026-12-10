@@ -634,7 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const amountSpan = document.createElement("span");
-        amountSpan.textContent = `Cal: ${val >= 0 ? `+${val}` : val}`;
+        amountSpan.textContent = `${val >= 0 ? `+${val}` : val}`;
         amountSpan.style.color = val > 0 ? "var(--danger)" : "var(--success)";
         amountSpan.style.fontWeight = "600";
 
