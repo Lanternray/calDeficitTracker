@@ -28,6 +28,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const inputBMR = document.getElementById("inputBMR");
   const inputNEAT = document.getElementById("inputNEAT");
   const entriesList = document.querySelector(".entries-list ul");
+  const quickAddBtn = document.getElementById("quickAddBtn");
+  const quickAddModal = document.getElementById("quickAddModal");
+  const quickAddClose = document.getElementById("quickAddClose");
+  const quickAddItems = document.getElementById("quickAddItems");
+  const quickAddForm = document.getElementById("quickAddForm");
+  const quickAddName = document.getElementById("quickAddName");
+  const quickAddCalories = document.getElementById("quickAddCalories");
+  const quickAddProtein = document.getElementById("quickAddProtein");
+  const quickAddFat = document.getElementById("quickAddFat");
   const statusDisplay = document.querySelector(".status");
   const statusValue = document.querySelector(".status-value");
   const progressCaption = document.getElementById("progressCaption");
@@ -53,6 +62,98 @@ document.addEventListener("DOMContentLoaded", () => {
   let historyEntries = [];
   let nextEntryId = 1;
   let nextHistoryId = 1;
+  let quickAddEntries = [];
+
+  try {
+    const savedQuickAddEntries = JSON.parse(localStorage.getItem("calorieTrackerQuickAdd") || "[]");
+    if (Array.isArray(savedQuickAddEntries)) quickAddEntries = savedQuickAddEntries;
+  } catch (error) {
+    quickAddEntries = [];
+  }
+
+  function renderQuickAddEntries() {
+    quickAddItems.innerHTML = "";
+    if (quickAddEntries.length === 0) {
+      const emptyMessage = document.createElement("p");
+      emptyMessage.className = "quick-add-empty";
+      emptyMessage.textContent = "No saved entries yet. Add one below.";
+      quickAddItems.appendChild(emptyMessage);
+      return;
+    }
+
+    quickAddEntries.forEach((preset, index) => {
+      const item = document.createElement("div");
+      item.className = "quick-add-item";
+      const addButton = document.createElement("button");
+      addButton.type = "button";
+      addButton.className = "quick-add-item-select";
+      const presetName = document.createElement("span");
+      presetName.className = "quick-add-item-name";
+      presetName.textContent = preset.name;
+      const presetDetails = document.createElement("span");
+      presetDetails.className = "quick-add-item-details";
+      presetDetails.textContent = `${preset.calories} cal · ${preset.protein || 0}g protein · ${preset.fat || 0}g sat fat`;
+      addButton.append(presetName, presetDetails);
+      addButton.addEventListener("click", () => {
+        inputDescrip.value = preset.name;
+        inputAmount.value = preset.calories;
+        inputProtein.value = preset.protein || "";
+        inputSaturatedFat.value = preset.fat || "";
+        addListBtn.click();
+        closeQuickAdd();
+      });
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "quick-add-item-remove";
+      removeButton.textContent = "Remove";
+      removeButton.setAttribute("aria-label", `Remove ${preset.name} from Quick Add`);
+      removeButton.addEventListener("click", () => {
+        quickAddEntries.splice(index, 1);
+        localStorage.setItem("calorieTrackerQuickAdd", JSON.stringify(quickAddEntries));
+        renderQuickAddEntries();
+      });
+
+      item.append(addButton, removeButton);
+      quickAddItems.appendChild(item);
+    });
+  }
+
+  function openQuickAdd() {
+    quickAddModal.hidden = false;
+    quickAddBtn.setAttribute("aria-expanded", "true");
+    quickAddName.focus();
+  }
+
+  function closeQuickAdd() {
+    quickAddModal.hidden = true;
+    quickAddBtn.setAttribute("aria-expanded", "false");
+    quickAddBtn.focus();
+  }
+
+  quickAddBtn.addEventListener("click", openQuickAdd);
+  quickAddClose.addEventListener("click", closeQuickAdd);
+  quickAddModal.addEventListener("click", event => {
+    if (event.target === quickAddModal) closeQuickAdd();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !quickAddModal.hidden) closeQuickAdd();
+  });
+  quickAddForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const name = quickAddName.value.trim();
+    const calories = parseFloat(quickAddCalories.value);
+    const protein = parseFloat(quickAddProtein.value) || 0;
+    const fat = parseFloat(quickAddFat.value) || 0;
+    if (!name || !Number.isFinite(calories) || calories < 0 || protein < 0 || fat < 0) return;
+
+    quickAddEntries.push({ name, calories, protein, fat });
+    localStorage.setItem("calorieTrackerQuickAdd", JSON.stringify(quickAddEntries));
+    renderQuickAddEntries();
+    quickAddForm.reset();
+    quickAddName.focus();
+  });
+  renderQuickAddEntries();
 
   const bmrMessageBox = document.querySelector(".bmr-message-box");
 

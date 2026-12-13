@@ -131,6 +131,9 @@
                     </div>
                 </div>
 
+                <div class="quick-add">
+                    <button id="quickAddBtn" type="button" aria-haspopup="dialog" aria-expanded="false">Quick Add</button>
+                </div>
                 <div class="entries-list">
                     <ul></ul>
                 </div>
@@ -197,6 +200,29 @@
             </div>
 
         </div>
+    </div>
+
+    <div id="quickAddModal" class="quick-add-overlay" hidden>
+        <section class="quick-add-dialog" role="dialog" aria-modal="true" aria-labelledby="quickAddTitle">
+            <div class="quick-add-heading">
+                <div>
+                    <h2 id="quickAddTitle">Quick Add</h2>
+                    <p>Choose a saved entry or create a new one.</p>
+                </div>
+                <button id="quickAddClose" class="quick-add-close" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div id="quickAddItems" class="quick-add-items"></div>
+            <form id="quickAddForm" class="quick-add-form">
+                <h3>Save a custom entry</h3>
+                <input id="quickAddName" type="text" placeholder="Entry name" aria-label="Entry name" required maxlength="60">
+                <div class="quick-add-macros">
+                    <input id="quickAddCalories" type="number" min="0" step="any" placeholder="Calories" aria-label="Calories" required>
+                    <input id="quickAddProtein" type="number" min="0" step="any" placeholder="Protein (g)" aria-label="Protein in grams">
+                    <input id="quickAddFat" type="number" min="0" step="any" placeholder="Sat Fat (g)" aria-label="Saturated fat in grams">
+                </div>
+                <button type="submit">Save Entry</button>
+            </form>
+        </section>
     </div>
 
     <!-- Confirmation modal -->
