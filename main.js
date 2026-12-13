@@ -122,7 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function openQuickAdd() {
     quickAddModal.hidden = false;
     quickAddBtn.setAttribute("aria-expanded", "true");
-    quickAddName.focus();
   }
 
   function closeQuickAdd() {
