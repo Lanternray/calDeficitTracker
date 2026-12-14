@@ -96,7 +96,7 @@ li button img, .histTable td button img { width: 15px; filter: brightness(.3) gr
 .quick-add-items { display: grid; gap: 8px; max-height: 260px; overflow: auto; }
 .quick-add-empty { padding: 12px; color: var(--muted); text-align: center; font-size: .84rem; }
 .quick-add-item { display: flex; gap: 8px; align-items: stretch; }
-.quick-add-item-select { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--surface-soft); cursor: pointer; text-align: left; font-size: .82rem; }
+.quick-add-item-select { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 0; padding: 5px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: var(--surface-soft); cursor: pointer; text-align: left; font-size: .82rem; }
 .quick-add-item-details { color: var(--muted); font-size: .75rem; }
 .quick-add-item-select:hover { border-color: var(--teal); background: rgba(37,131,109,.08); }
 .quick-add-item-remove { padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--danger); background: var(--surface); cursor: pointer; font-size: .75rem; }
